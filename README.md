@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OWeek 2026
 
-## Getting Started
+An orientation app prototype I built for Western's 2026 OWeek while I was a PM intern at the USC (the University Students' Council). It's a Next.js web app made to feel like a phone app.
 
-First, run the development server:
+The idea was pretty simple. First years land on a campus they've never seen, with 169 events packed into five days, and a lot of those events only tell you a room number. I mean, "UCC 269" means nothing to you on day one.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What's in it
+
+- **Schedule:** all 169 events, Sept 7 to 11.
+- **Map:** Mapbox with 3D buildings, search, filters, and a simulated walk from Perth Hall to the ACEB that shows what's happening nearby on the way.
+- **Passport:** 51 spots around campus you collect as stamps, so walking around actually feels like a game.
+- **Shuttle, notices and onboarding:** shuttle routes, pinned notices, and a quick profile setup the first time you open it.
+- **Demo mode:** `/demo` walks through the whole thing with numbered callouts, for live demos.
+
+## The tricky part: where is everything?
+
+Every event location was typed by a person, so the same room shows up as "UCC 269", "UCC Community Room (269)" and "Community Room 269". The map needs one building for each, so `src/lib/resolveVenue.ts` goes down a list until something matches:
+
+1. Exact venue id (`perth_fireside`)
+2. Alias (`Perth Fireside`)
+3. Raw label from the schedule (`Perth Fireside Lounge`)
+4. Cleaned-up text (lowercase, extra spaces and underscores gone)
+
+Rooms land on their building, so "UCC 269" puts the pin on the UCC but the event card still says "Community Room 269, UCC". That's 68 venues mapped onto 51 buildings, and there are 83 tests on it, because honestly one wrong match sends a first year to the wrong side of campus.
+
+## Running it
+
+You need a Mapbox token in `.env.local`:
+
+```
+NEXT_PUBLIC_MAPBOX_TOKEN=your_token_here
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```
+npm install
+npm run dev
+npm test
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Heads up
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The event data, building names and the Western and USC logos belong to Western and the USC.
+- Some commits were made with Claude Code, and they're marked with co-author trailers.
